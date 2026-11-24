@@ -1,0 +1,87 @@
+﻿@model Proyecto_2_MVC.Models.Inicio_Sesion_M
+
+@{
+    ViewData["Title"] = "Inicio de sesión";
+}
+
+<main>
+    <div class="container mt-5">
+
+        <div class="row justify-content-center">
+
+            <div class="col-md-6 col-lg-5">
+
+                <div class="card shadow-sm">
+
+                    <div class="card-header bg-primary text-white text-center">
+                        <h2>Inicio de sesión</h2>
+                    </div>
+
+                    <div class="card-body">
+
+                        <p class="text-center">
+                            Ingrese sus credenciales para acceder al sistema.
+                        </p>
+
+                        @if (ViewBag.Error != null)
+                        {
+                            <div class="alert alert-danger" role="alert">
+                                @ViewBag.Error
+                            </div>
+                        }
+
+                        <form asp-controller="InicioSesion" asp-action="Index" method="post">
+
+                            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                            <div class="mb-3">
+
+                                <label asp-for="Email" class="form-label">
+                                    Correo electrónico:
+                                </label>
+
+                                <input asp-for="Email"
+                                       type="email"
+                                       class="form-control"
+                                       placeholder="Ingrese su correo electrónico" />
+
+                                <span asp-validation-for="Email" class="text-danger"></span>
+
+                            </div>
+
+                            <div class="mb-3">
+
+                                <label asp-for="Contrasena" class="form-label">
+                                    Contraseña:
+                                </label>
+
+                                <input asp-for="Contrasena"
+                                       type="password"
+                                       class="form-control"
+                                       placeholder="Ingrese su contraseña" />
+
+                                <span asp-validation-for="Contrasena" class="text-danger"></span>
+
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100">
+                                Iniciar sesión
+                            </button>
+
+                            <hr />
+                            <p class="text-center mb-0">¿No tiene cuenta aún?
+                                <a href="/Registro/Index">Registrese aquí</a>
+                            </p>
+                           
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</main>

@@ -7,7 +7,7 @@ namespace Proyecto_2_API.Controllers
 {
 
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/Registro_U")]
     public class Registro_U_Controller : ControllerBase
     {
         private readonly Interface_U _U;
