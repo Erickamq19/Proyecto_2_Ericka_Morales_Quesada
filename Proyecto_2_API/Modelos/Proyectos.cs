@@ -13,7 +13,7 @@ namespace Proyecto_2_API.Modelos
         public string Descripcion { get; set; } = string.Empty;
         [Required]
         public DateTime FechaInicio { get; set; } 
-        [Required]
+       
         public DateTime? FechaFin { get;  set; }
         [Required]
         public int IdUsuarioCreador { get; set; }
