@@ -15,6 +15,7 @@ namespace Proyecto_2_API.Modelos
         [Required(ErrorMessage = "Debe ingresar una contraseña")]
         [StringLength(100, MinimumLength = 8, ErrorMessage = "La contraseña debe tener un minimo de 8 caracteres")]
         public string Contrasena { get; set; } = string.Empty;
-
+        [Required(ErrorMessage = "Debe seleccionar un rol")]
+        public int IdRol {  get; set; }
     }
 }

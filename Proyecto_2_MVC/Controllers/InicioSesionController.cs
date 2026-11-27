@@ -1,6 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Proyecto_2_MVC.Models;
 using Proyecto_2_MVC.Servicios_API;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+
 using System.Net.Http.Json;
 
 namespace Proyecto_2_MVC.Controllers
@@ -40,6 +43,14 @@ namespace Proyecto_2_MVC.Controllers
 
             HttpContext.Session.SetString("Token", respuesta.Token);
             HttpContext.Session.SetString("Mensaje", respuesta.Mensaje);
+            var handler = new JwtSecurityTokenHandler();
+            var token = handler.ReadJwtToken(respuesta.Token);
+            var rol = token.Claims.FirstOrDefault(f => f.Type == ClaimTypes.Role)?.Value;
+            if (rol == "Administrador")
+            {
+                return RedirectToAction("Index", "Admin");
+                
+            }
 
             return RedirectToAction("Index", "Home");
         }

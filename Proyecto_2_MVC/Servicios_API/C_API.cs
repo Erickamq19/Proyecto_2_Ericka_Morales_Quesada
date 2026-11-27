@@ -35,19 +35,7 @@ public class C_API
         return await respuesta.Content.ReadFromJsonAsync<Respuesta>();
     }
 
-
-    public async Task<Respuesta?> Registro(Registro_M registro_M)
-    {
-        var respuesta = await _httpClient.PostAsJsonAsync("api/Registro_U", registro_M);
-        if (!respuesta.IsSuccessStatusCode)
-        {
-
-            return null;
-        }
-
-        return await respuesta.Content.ReadFromJsonAsync<Respuesta>();
-    }
-
+    //-------------------------------------------------------------------------
     //CRUD PARA PROYECTOS
     public async Task<List<Proyecto_M>?> Consultar_P()
     {
@@ -102,45 +90,98 @@ public class C_API
     }
     //------------------------------------------------------------------------------------------------------
     //CRUD PARA USUARIOS
-    public async Task<List<Proyecto_M>?> Consultar_T()
+    public async Task<List<Usuario_M>?> Consultar_U()
     {
-        var respuesta = await _httpClient.GetAsync("api/Proyectos");
+        var respuesta = await _httpClient.GetAsync("api/Usuario");
         if (!respuesta.IsSuccessStatusCode)
         {
 
             return null;
         }
 
-        return await respuesta.Content.ReadFromJsonAsync<List<Proyecto_M>>();
+        return await respuesta.Content.ReadFromJsonAsync<List<Usuario_M>>();
 
 
     }
 
-    public async Task<Proyecto_M?> Consultar_T_ID(int id)
+    public async Task<Usuario_M?> Consultar_U_ID(int id)
     {
-        var respuesta = await _httpClient.GetAsync($"api/Proyectos/{id}");
+        var respuesta = await _httpClient.GetAsync($"api/Usuario/{id}");
         if (!respuesta.IsSuccessStatusCode)
         {
 
             return null;
         }
 
-        return await respuesta.Content.ReadFromJsonAsync<Proyecto_M>();
+        return await respuesta.Content.ReadFromJsonAsync<Usuario_M>();
 
 
     }
 
-    public async Task<bool> Crear_T(Proyecto_M proyecto_M)
+    public async Task<bool> Crear_U(Registro_M registro_M)
     {
-        var respuesta = await _httpClient.PostAsJsonAsync("api/Proyectos", proyecto_M);
+        var respuesta = await _httpClient.PostAsJsonAsync("api/Usuario", registro_M);
 
         return respuesta.IsSuccessStatusCode;
 
     }
 
-    public async Task<bool> Actu_T(int id, Proyecto_M proyecto_M)
+    public async Task<bool> Actu_U(int id, Usuario_M usuario_M)
     {
-        var respuesta = await _httpClient.PutAsJsonAsync($"api/Proyectos/{id}", proyecto_M);
+        var respuesta = await _httpClient.PutAsJsonAsync($"api/Usuario/{id}", usuario_M);
+
+        return respuesta.IsSuccessStatusCode;
+
+    }
+
+    public async Task<bool> Eliminar_U(int id)
+    {
+        var respuesta = await _httpClient.DeleteAsync($"api/Usuario/{id}");
+
+        return respuesta.IsSuccessStatusCode;
+
+    }
+    //----------------------------------------------------------------------------------
+    //CRUD PARA TAREAS
+    public async Task<List<Tarea_M>?> Consultar_T()
+    {
+        var respuesta = await _httpClient.GetAsync("api/Tareas");
+        if (!respuesta.IsSuccessStatusCode)
+        {
+
+            return null;
+        }
+
+        return await respuesta.Content.ReadFromJsonAsync<List<Tarea_M>>();
+
+
+    }
+
+    public async Task<Tarea_M?> Consultar_T_ID(int id)
+    {
+        var respuesta = await _httpClient.GetAsync($"api/Tareas/{id}");
+        if (!respuesta.IsSuccessStatusCode)
+        {
+
+            return null;
+        }
+
+        return await respuesta.Content.ReadFromJsonAsync<Tarea_M>();
+
+
+    }
+
+    public async Task<bool> Crear_T(Tarea_M tarea_M)
+    {
+        var respuesta = await _httpClient.PostAsJsonAsync("api/Tareas", tarea_M);
+
+        return respuesta.IsSuccessStatusCode;
+
+    }
+
+    public async Task<bool> Actu_T(int id, Tarea_M tarea_M)
+    {
+        var respuesta = await _httpClient.PutAsJsonAsync($"api/Tareas/{id}", tarea_M);
 
         return respuesta.IsSuccessStatusCode;
 
@@ -148,15 +189,38 @@ public class C_API
 
     public async Task<bool> Eliminar_T(int id)
     {
-        var respuesta = await _httpClient.DeleteAsync($"api/Proyectos/{id}");
+        var respuesta = await _httpClient.DeleteAsync($"api/Tareas/{id}");
 
         return respuesta.IsSuccessStatusCode;
 
     }
+    //----------------------------------------------------------------------------------------+
+    //CONSULTAS DASH
+    public async Task<Dash_M?> Consultar_D()
+    {
+        var respuesta = await _httpClient.GetAsync("api/Dash");
+        if (!respuesta.IsSuccessStatusCode)
+        {
 
-    //CRUD PARA TAREAS
+            return null;
+        }
+
+        return await respuesta.Content.ReadFromJsonAsync<Dash_M>();
 
 
+    }
+    //----------------------------------------------------------------------------------------
+    //MOSTRAR ESTADOS Y PRIORIDADES
+    public async Task<List<Catalogo_M>?> Consultar_Estados()
+    {
+        return await _httpClient.GetFromJsonAsync<List<Catalogo_M>>(
+            "api/Catalogo/Estados");
+    }
 
+    public async Task<List<Catalogo_M>?> Consultar_Prioridades()
+    {
+        return await _httpClient.GetFromJsonAsync<List<Catalogo_M>>(
+            "api/Catalogo/Prioridades");
+    }
 
 }

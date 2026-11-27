@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Proyecto_2_API.DB;
+using Proyecto_2_API.Interfaces;
 using Proyecto_2_API.Modelos;
 
 namespace Proyecto_2_API.Controllers
@@ -12,10 +13,27 @@ namespace Proyecto_2_API.Controllers
     public class UsuarioController : ControllerBase
     {
         private readonly conexion_DB _context;
-        public UsuarioController(conexion_DB context)
+        private readonly Interface_U _U;
+        public UsuarioController(conexion_DB context, Interface_U u)
         {
             _context = context;
+            _U = u;
         }
+
+        [HttpPost]
+        public async Task<IActionResult> Registrar_Usuarios([FromBody] Registro_U registro_U)
+        {
+            var resultado = await _U.RegistroAsync(registro_U);
+            if (!resultado.Exito)
+            {
+                return BadRequest(new {mensaje = resultado.Mensaje});
+
+            }
+
+            return Ok(new {mensaje = resultado.Mensaje});
+        }
+
+
 
 
         //Uusuario registrados

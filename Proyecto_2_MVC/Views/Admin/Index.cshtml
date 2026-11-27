@@ -1,10 +1,535 @@
-﻿
+﻿@model Proyecto_2_MVC.Models.Index_Admin
 @{
     ViewData["Title"] = "Panel de Administrador";
 }
 
-<div class="container mt-4">
-    <h2>Panel de Administrador</h2>
-    <p>Bienvenido al panel de administrador</p>
-    
+<div class="container-fluid mt-4">
+    <div>
+        <h2 class="fw-bold">
+            <i class="fa-solid fa-gauge-high"></i>
+            Panel de Administrador
+        </h2>
+
+    </div>
+    <div class="d-flex gap-3 mb-4">
+
+        <button type="button"
+                class="btn btn-primary"
+                id="btnNuevoProyecto">
+            <i class="fa-solid fa-folder-plus"></i>
+            Crear nuevo proyecto
+        </button>
+
+        <button type="button"
+                class="btn btn-success"
+                id="btnNuevaTarea">
+            <i class="fa-solid fa-square-plus"></i>
+            Crear nueva tarea
+        </button>
+
+    </div>
+
+    <!----- FORMULARIO DE PROYECTOS ------>
+    <div class="card shadow-sm mb-4" id="formProyecto" style="display: none;">
+
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">
+                <i class="fa-solid fa-folder-plus me-2"></i>
+                Registrar nuevo proyecto
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <form id="frmProyecto">
+                @Html.AntiForgeryToken()
+                <div class="mb-3">
+                    <label class="form-label">Nombre del proyecto</label>
+                    <input type="text"
+                           class="form-control"
+                           id="NombreProyecto"
+                           name="Nombre"
+                           maxlength="150"
+                           required
+                           placeholder="Ingrese el nombre del proyecto">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Descripción</label>
+                    <textarea class="form-control"
+                              id="DescripcionProyecto"
+                              name="Descripcion"
+                              maxlength="500"
+                              rows="3"
+                              placeholder="Descripción del proyecto"></textarea>
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Fecha de inicio</label>
+                        <input type="date"
+                               class="form-control"
+                               id="FechaInicioProyecto"
+                               name="FechaInicio"
+                               required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Fecha de finalización</label>
+                        <input type="date"
+                               class="form-control"
+                               id="FechaFinProyecto"
+                               name="FechaFin">
+                    </div>
+
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Responsable</label>
+                    <select class="form-select"
+                            id="ResponsableProyecto"
+                            name="IdResponsable"
+                            required>
+                        <option value="">Seleccione un responsable</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Estado</label>
+                    <select class="form-select"
+                            id="EstadoProyecto"
+                            name="IdEstado"
+                            required>
+                        <option value="">Seleccione un estado</option>
+                    </select>
+                </div>
+
+                <div class="d-flex gap-2 justify-content-end">
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            id="btnCancelarProyecto">
+                        <i class="fa-solid fa-xmark me-1"></i>
+                        Cancelar
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-primary"
+                            id="btnGuardarProyecto">
+                        <i class="fa-solid fa-floppy-disk me-1"></i>
+                        Registrar proyecto
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+    <!-------------------------------------------------------------------------------------------------->
+    <!----- FORMULARIO DE TAREAS ------>
+
+    <div class="card shadow-sm mb-4" id="formTarea" style="display: none;">
+
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">
+                <i class="fa-solid fa-square-plus me-2"></i>
+                Registrar nueva tarea
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <form id="frmTarea">
+                @Html.AntiForgeryToken()
+                <div class="mb-3">
+                    <label class="form-label">Título de la tarea</label>
+                    <input type="text"
+                           class="form-control"
+                           id="TituloTarea"
+                           name="Titulo"
+                           maxlength="150"
+                           required
+                           placeholder="Ingrese el título de la tarea">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Descripción</label>
+                    <textarea class="form-control"
+                              id="DescripcionTarea"
+                              name="Descripcion"
+                              maxlength="500"
+                              rows="3"
+                              required
+                              placeholder="Describa la tarea"></textarea>
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Proyecto</label>
+                        <select class="form-select"
+                                id="ProyectoTarea"
+                                name="IdProyecto"
+                                required>
+                            <option value="">Seleccione un proyecto</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Usuario asignado</label>
+                        <select class="form-select"
+                                id="UsuarioAsignado"
+                                name="IdUsuarioAsignado"
+                                required>
+                            <option value="">Seleccione un usuario</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Estado</label>
+                        <select class="form-select"
+                                id="EstadoTarea"
+                                name="IdEstado"
+                                required>
+                            <option value="">Seleccione un estado</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Prioridad</label>
+                        <select class="form-select"
+                                id="PrioridadTarea"
+                                name="IdPrioridad"
+                                required>
+                            <option value="">Seleccione una prioridad</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Fecha límite</label>
+                    <input type="date"
+                           class="form-control"
+                           id="FechaLimiteTarea"
+                           name="FechaLimite"
+                           required>
+                </div>
+
+                <div class="d-flex gap-2 justify-content-end">
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            id="btnCancelarTarea">
+                        <i class="fa-solid fa-xmark me-1"></i>
+                        Cancelar
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-success"
+                            id="btnGuardarTarea">
+                        <i class="fa-solid fa-floppy-disk me-1"></i>
+                        Registrar tarea
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-------------------------------------------------------------------------------------------------->
+    <!----- TABLAS INFORMATIVAS ------>
+    <!-------------------------------------------------------------------------------------------------->
+    <!----- TABLA PROYECTOS ------>
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">
+                <i class="fa-solid fa-folder-open me-2"></i>
+                Proyectos registrados
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Buscar proyecto</label>
+
+                    <select class="form-select" id="BuscarProyecto">
+                        <option value="">Todos los proyectos</option>
+                    </select>
+                </div>
+            </div>
+          
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Descripción</th>
+                            <th>Fecha de inicio</th>
+                            <th>Fecha de finalización</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="TablaProyectos">
+                       
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+    <!-------------------------------------------------------------------------------------------------->
+    <!----- TABLA TAREAS ------>
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">
+                <i class="fa-solid fa-list-check me-2"></i>
+                Tareas registradas
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Buscar tarea</label>
+
+                    <select class="form-select" id="BuscarTarea">
+                        <option value="">Todas las tareas</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Título</th>
+                            <th>Proyecto</th>
+                            <th>Asignado</th>
+                            <th>Estado</th>
+                            <th>Prioridad</th>
+                            <th>Fecha límite</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="TablaTareas">
+                       
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+
 </div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+
+            function Cargar_Proyecto() {
+
+                let proyecto = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Proyectos));
+
+                let filas = "";
+
+                proyecto.forEach(function (proyecto) {
+
+                    filas += `
+                        <tr>
+                            <td>${proyecto.Id}</td>
+                            <td>${proyecto.Nombre}</td>
+                            <td>${proyecto.Descripcion ?? ""}</td>
+                            <td>${proyecto.FechaInicio?.split("T")[0] ?? ""}</td>
+                            <td>${proyecto.FechaFin?.split("T")[0] ?? "Sin Fecha"}</td>
+
+                            <td>
+                                <button type="button"
+                                        class="btn btn-warning btn-sm"
+                                        onclick="EditarProyecto(${proyecto.Id})">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+
+                                <button type="button"
+                                        class="btn btn-danger btn-sm"
+                                        onclick="EliminarProyecto(${proyecto.Id})">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                $("#TablaProyectos").html(filas);
+            }
+
+            function Cargar_Tareas() {
+
+                let tareas = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Tareas));
+
+                let filas = "";
+
+                tareas.forEach(function (tarea) {
+
+                    filas += `
+                        <tr>
+                            <td>${tarea.Id}</td>
+                            <td>${tarea.Titulo}</td>
+                            <td>${tarea.Proyecto ?? ""}</td>
+                            <td>${tarea.Asignado ?? ""}</td>
+                            <td>${tarea.Estado ?? ""}</td>
+                            <td>${tarea.Prioridad ?? ""}</td>
+                            <td>${tarea.FechaLimite?.split("T")[0] ?? ""}</td>
+
+                            <td>
+                                <button type="button"
+                                        class="btn btn-warning btn-sm"
+                                        onclick="EditarTarea(${tarea.Id})">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+
+                                <button type="button"
+                                        class="btn btn-danger btn-sm"
+                                        onclick="EliminarTarea(${tarea.Id})">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                $("#TablaTareas").html(filas);
+            }
+
+            function Cargar_Responsables() {
+
+                let usuarios = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Usuarios));
+
+                let opcionesResponsable = '<option value="">Seleccione un responsable</option>';
+                let opcionesAsignado = '<option value="">Seleccione un usuario</option>';
+
+                usuarios.filter(u => u.Activo === true).forEach(function (usuario) {
+
+                    opcionesResponsable += `
+                        <option value="${usuario.Id}">${usuario.Nombre}</option>
+                    `;
+
+                    opcionesAsignado += `
+                        <option value="${usuario.Id}">${usuario.Nombre}</option>
+                    `;
+                });
+
+                $("#ResponsableProyecto").html(opcionesResponsable);
+                $("#UsuarioAsignado").html(opcionesAsignado);
+            }
+
+
+            function Cargar_Estados() {
+
+                let estados = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Estados));
+
+                let opciones = '<option value="">Seleccione un estado</option>';
+
+                estados.forEach(function (estado) {
+
+                    opciones += `
+                        <option value="${estado.Id}">${estado.Nombre}</option>
+                    `;
+                });
+
+                $("#EstadoProyecto").html(opciones);
+                $("#EstadoTarea").html(opciones);
+            }
+
+
+            function Cargar_Prioridades() {
+
+                let prioridades = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Prioridades));
+
+                let opciones = '<option value="">Seleccione una prioridad</option>';
+
+                prioridades.forEach(function (prioridad) {
+
+                    opciones += `
+                        <option value="${prioridad.Id}">${prioridad.Nombre}</option>
+                    `;
+                });
+
+                $("#PrioridadTarea").html(opciones);
+            }
+
+            function Cargar_Proyectos_Combo() {
+
+                let proyectos = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Proyectos));
+
+                let opciones = '<option value="">Seleccione un proyecto</option>';
+
+                proyectos.forEach(function (proyecto) {
+
+                    opciones += `
+                        <option value="${proyecto.Id}">${proyecto.Nombre}</option>
+                    `;
+                });
+
+                $("#ProyectoTarea").html(opciones);
+            }
+           
+            Cargar_Proyecto();
+            Cargar_Tareas();
+            Cargar_Responsables();
+            Cargar_Estados();
+            Cargar_Prioridades();
+            Cargar_Proyectos_Combo();
+
+            
+            $("#btnNuevoProyecto").click(function () {
+
+                $("#formTarea").hide();
+                $("#frmProyecto")[0].reset();
+                $("#formProyecto").slideDown();
+            });
+
+            $("#btnCancelarProyecto").click(function () {
+
+                $("#formProyecto").slideUp();
+                $("#frmProyecto")[0].reset();
+            });
+
+            $("#btnNuevaTarea").click(function () {
+
+                $("#formProyecto").hide();
+                $("#frmTarea")[0].reset();
+                $("#formTarea").slideDown();
+            });
+
+            $("#btnCancelarTarea").click(function () {
+
+                $("#formTarea").slideUp();
+                $("#frmTarea")[0].reset();
+            });
+
+        });
+    </script>
+}

@@ -14,5 +14,7 @@ namespace Proyecto_2_MVC.Models
         [Required(ErrorMessage = "Ingrese la contraseña")]
         [MinLength(8, ErrorMessage = "La contraseña debe tener un minímo de 8 caracteres")]
         public string Contrasena { get; set; } = string.Empty;
+        [Required(ErrorMessage = "Debe seleccionar un rol")]
+        public int IdRol { get; set; }
     }
 }

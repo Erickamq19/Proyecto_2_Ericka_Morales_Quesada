@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Azure.Core.GeoJson;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Proyecto_2_API.DB;
 using Proyecto_2_API.Interfaces;
@@ -27,11 +28,18 @@ namespace Proyecto_2_API.Logica_negocio
             
             }
 
+            bool verif_rol = await _context.Roles.AnyAsync(g => g.Id == usuario.IdRol);
+            if (!verif_rol) 
+            {
+                return (false, "Error al seleccionar un rol");
+
+            }
+
             var n_usuario = new Usuarios
             {
                 Nombre = usuario.Nombre,
                 Email = usuario.Email,
-                IdRol = 2,
+                IdRol = usuario.IdRol,
                 FechaRegistro = DateTime.Now,
                 Activo = true
 
