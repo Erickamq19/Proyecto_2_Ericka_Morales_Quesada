@@ -49,7 +49,22 @@ namespace Proyecto_2_API.Controllers
 
             }
 
-            var proyectos = await consultar.OrderByDescending(l => l.FechaCreacion).ToListAsync();
+            var proyectos = await consultar.OrderByDescending(l => l.FechaCreacion).Select(u => new
+            {
+                u.Id,
+                u.Nombre,
+                u.Descripcion,
+                u.FechaInicio,
+                u.FechaFin,
+                u.IdUsuarioCreador,
+                Creador = _context.Usuarios.Where(j => j.Id == u.IdUsuarioCreador).Select(u => u.Nombre).FirstOrDefault(),
+                u.IdResponsable,
+                Responsable = _context.Usuarios.Where(j => j.Id == u.IdResponsable).Select(u => u.Nombre).FirstOrDefault(),
+                u.IdEstado,
+                Estado = _context.Estados.Where(j => j.Id == u.IdEstado).Select(u => u.Nombre).FirstOrDefault(),
+                u.FechaCreacion,
+                u.Activo
+            }).ToListAsync();
 
             return Ok(proyectos);
         }

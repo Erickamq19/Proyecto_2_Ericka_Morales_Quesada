@@ -45,6 +45,22 @@ namespace Proyecto_2_API.Controllers
 
             return Ok(prioridades);
         }
+
+        [HttpGet("Roles")]
+        public async Task<IActionResult> Consultar_Roles()
+        {
+            var roles = await _context.Roles
+                .Select(r => new
+                {
+                    r.Id,
+                    r.Nombre
+                })
+                .ToListAsync();
+
+            return Ok(roles);
+        }
+
+
     }
 
 }

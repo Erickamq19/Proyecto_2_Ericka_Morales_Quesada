@@ -20,5 +20,7 @@ namespace Proyecto_2_MVC.Models
         public int IdResponsable { get; set; }
         [Required(ErrorMessage = "Seleccione un estado")]
         public int IdEstado { get; set; }
+        public string Creador { get; set; } = string.Empty;
+        public string Responsable { get; set; } = string.Empty;
     }
 }

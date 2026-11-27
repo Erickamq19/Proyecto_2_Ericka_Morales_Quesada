@@ -14,5 +14,7 @@
 
         public List<Usuario_M> Usuarios { get; set; } = new();
 
+        public List<Catalogo_M> Roles { get; set; } = new();
+
     }
 }

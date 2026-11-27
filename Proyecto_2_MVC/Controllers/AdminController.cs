@@ -37,10 +37,11 @@ namespace Proyecto_2_MVC.Controllers
 
             modelo.Prioridades = await _api.Consultar_Prioridades() ?? new List<Catalogo_M>();
 
+            modelo.Roles = await _api.Consultar_Roles() ?? new List<Catalogo_M>();
+
 
 
             modelo.Dashboard = await _api.Consultar_D();
-           modelo.Dashboard = await _api.Consultar_D();
             if (modelo.Dashboard == null) 
             {
                 ViewBag.Error = "No es posibla cargar el dashboard";

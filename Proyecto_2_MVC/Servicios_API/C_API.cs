@@ -223,4 +223,12 @@ public class C_API
             "api/Catalogo/Prioridades");
     }
 
+    public async Task<List<Catalogo_M>?> Consultar_Roles()
+    {
+        return await _httpClient.GetFromJsonAsync<List<Catalogo_M>>(
+            "api/Catalogo/Roles");
+    }
+
+
+
 }

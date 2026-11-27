@@ -66,7 +66,28 @@ namespace Proyecto_2_API.Controllers
 
             }
 
-            var tareas = await consultar.OrderByDescending(l => l.FechaCreacion).ToListAsync();
+            var tareas = await consultar.OrderByDescending(l => l.FechaCreacion).Select(u => new
+            {
+                u.Id,
+                u.Titulo,
+                u.Descripcion,
+                u.IdProyecto,
+                Proyecto = _context.Proyectos.Where(j => j.Id == u.IdProyecto).Select(u => u.Nombre).FirstOrDefault(),
+                u.IdUsuarioCreador,
+                Creador = _context.Usuarios.Where(j => j.Id == u.IdUsuarioCreador).Select(u => u.Nombre).FirstOrDefault(),
+                u.IdUsuarioAsignado,
+                Asignado = _context.Usuarios.Where(j => j.Id == u.IdUsuarioAsignado).Select(u => u.Nombre).FirstOrDefault(),
+                u.IdEstado,
+                Estado = _context.Estados.Where(j => j.Id == u.IdEstado).Select(u => u.Nombre).FirstOrDefault(),
+                u.IdPrioridad,
+                Prioridad = _context.Prioridades.Where(j => j.Id == u.IdPrioridad).Select(u => u.Nombre).FirstOrDefault(),
+                u.FechaCreacion,
+                u.FechaActualizacion,
+                u.FechaLimite,
+                u.FechaCompletada
+
+            }).ToListAsync();
+
 
             return Ok(tareas);
         }

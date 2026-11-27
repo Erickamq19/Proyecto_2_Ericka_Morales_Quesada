@@ -46,6 +46,7 @@ namespace Proyecto_2_API.Controllers
                 u.Nombre,
                 u.Email,
                 u.IdRol,
+                Rol = u.IdRol == 1 ? "Administrador" : "Usuario",
                 u.FechaRegistro,
                 u.Activo
             }).OrderBy(u => u.Nombre).ToListAsync();

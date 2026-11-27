@@ -31,7 +31,7 @@ namespace Proyecto_2_MVC.Models
 
         public string Proyecto { get; set; } = string.Empty;
         public string Creador { get; set; } = string.Empty;
-        public string U_Asing { get; set; } = string.Empty;
+        public string Asignado { get; set; } = string.Empty;
         public string Estado { get; set; } = string.Empty;
         public string Prioridad { get; set; } = string.Empty;
     }

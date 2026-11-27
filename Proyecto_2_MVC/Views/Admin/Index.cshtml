@@ -27,6 +27,14 @@
             Crear nueva tarea
         </button>
 
+        <button type="button"
+                class="btn btn-info"
+                id="btnNuevoUsuario">
+            <i class="fa-solid fa-user-plus"></i>
+            Crear nuevo usuario
+        </button>
+
+
     </div>
 
     <!----- FORMULARIO DE PROYECTOS ------>
@@ -43,6 +51,7 @@
 
             <form id="frmProyecto">
                 @Html.AntiForgeryToken()
+                <input type="hidden" id="IdProyecto" name="Id" value="0"/>
                 <div class="mb-3">
                     <label class="form-label">Nombre del proyecto</label>
                     <input type="text"
@@ -143,6 +152,7 @@
 
             <form id="frmTarea">
                 @Html.AntiForgeryToken()
+                <input type="hidden" id="IdTarea" name="Id" value="0" />
                 <div class="mb-3">
                     <label class="form-label">Título de la tarea</label>
                     <input type="text"
@@ -201,6 +211,18 @@
                         </select>
                     </div>
 
+                    <div class="mb-3">
+                        <label class="form-label">Estado del usuario</label>
+                        <select class="form-select"
+                                id="ActivoUsuario"
+                                name="Activo"
+                                required>
+                            <option value="">Seleccione un estado</option>
+                            <option value="true">Activo</option>
+                            <option value="false">Inactivo</option>
+                        </select>
+                    </div>
+
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Prioridad</label>
                         <select class="form-select"
@@ -244,6 +266,87 @@
 
         </div>
     </div>
+    <!---------FORMULARIO USUARIOS--------->
+    <div class="card shadow-sm mb-4" id="formUsuario" style="display: none;">
+
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0">
+                <i class="fa-solid fa-user-plus me-2"></i>
+                Registrar nuevo usuario
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <form id="frmUsuario">
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" id="IdUsuario" name="Id" value="0" />
+
+                <div class="mb-3">
+                    <label class="form-label">Nombre completo</label>
+                    <input type="text"
+                           class="form-control"
+                           id="NombreUsuario"
+                           name="Nombre"
+                           maxlength="150"
+                           required
+                           placeholder="Ingrese el nombre completo">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Correo electrónico</label>
+                    <input type="email"
+                           class="form-control"
+                           id="EmailUsuario"
+                           name="Email"
+                           required
+                           placeholder="Ingrese el correo electrónico">
+                </div>
+
+                <div class="mb-3" id="ContenedorContrasena">
+                    <label class="form-label">Contraseña</label>
+                    <input type="password"
+                           class="form-control"
+                           id="ContrasenaUsuario"
+                           name="Contrasena"
+                           required
+                           placeholder="Ingrese una contraseña">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Rol</label>
+                    <select class="form-select"
+                            id="RolUsuario"
+                            name="IdRol"
+                            required>
+                        <option value="">Seleccione un rol</option>
+                    </select>
+                </div>
+
+                <div class="d-flex gap-2 justify-content-end">
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            id="btnCancelarUsuario">
+                        <i class="fa-solid fa-xmark me-1"></i>
+                        Cancelar
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-info text-white"
+                            id="btnGuardarUsuario">
+                        <i class="fa-solid fa-floppy-disk me-1"></i>
+                        Registrar usuario
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
 
     <!-------------------------------------------------------------------------------------------------->
     <!----- TABLAS INFORMATIVAS ------>
@@ -278,6 +381,8 @@
                             <th>ID</th>
                             <th>Nombre</th>
                             <th>Descripción</th>
+                            <th>Creado por</th>
+                            <th>Responsable</th>
                             <th>Fecha de inicio</th>
                             <th>Fecha de finalización</th>
                             <th>Acciones</th>
@@ -342,6 +447,43 @@
         </div>
     </div>
 
+    <!------------------------------------------------->
+    <!-------------TABLA USUARIOS--------------------->
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0">
+                <i class="fa-solid fa-users me-2"></i>
+                Usuarios registrados
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover table-bordered align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Correo electrónico</th>
+                            <th>Rol</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="TablaUsuarios">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
 
 </div>
 
@@ -362,6 +504,8 @@
                             <td>${proyecto.Id}</td>
                             <td>${proyecto.Nombre}</td>
                             <td>${proyecto.Descripcion ?? ""}</td>
+                            <td>${proyecto.Creador ?? ""}</td>
+                            <td>${proyecto.Responsable ?? ""}</td>
                             <td>${proyecto.FechaInicio?.split("T")[0] ?? ""}</td>
                             <td>${proyecto.FechaFin?.split("T")[0] ?? "Sin Fecha"}</td>
 
@@ -422,6 +566,46 @@
 
                 $("#TablaTareas").html(filas);
             }
+            
+            function Cargar_Usuarios() {
+
+            let usuarios = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Usuarios));
+
+            let filas = "";
+
+            usuarios.forEach(function (usuario) {
+
+                filas += `
+                    <tr>
+                        <td>${usuario.Id}</td>
+                        <td>${usuario.Nombre}</td>
+                        <td>${usuario.Email}</td>
+                        <td>${usuario.Rol ?? ""}</td>
+                        <td>
+                            ${usuario.Activo
+                                ? '<span class="badge bg-success">Activo</span>'
+                                : '<span class="badge bg-secondary">Inactivo</span>'}
+                        </td>
+
+                        <td>
+                            <button type="button"
+                                    class="btn btn-warning btn-sm"
+                                    onclick="EditarUsuario(${usuario.Id})">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+
+                            <button type="button"
+                                    class="btn btn-danger btn-sm"
+                                    onclick="EliminarUsuario(${usuario.Id})">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            $("#TablaUsuarios").html(filas);
+        }
 
             function Cargar_Responsables() {
 
@@ -495,26 +679,379 @@
 
                 $("#ProyectoTarea").html(opciones);
             }
-           
+            //------------------------------------------------------------------------------------------
+            //AJAX PARA EL CRUD DE PROYECTO
+            $("#frmProyecto").submit(function(e){
+                
+                e.preventDefault();
+
+                let id = $("#IdProyecto").val();
+                let editar = id !== "0";
+                let url = editar ? '@Url.Action("Actu_P", "Admin")?id=' + id : '@Url.Action("Crear_P", "Admin")';
+
+                $.ajax({
+                    url: url, 
+                    type: "POST",
+                    data: $(this).serialize(),
+                    success: function (respuesta){
+                        alert(respuesta.mensaje);
+                        $("#frmProyecto")[0].reset();
+                        $("#IdProyecto").val("0");
+                        $("#btnGuardarProyecto").html(
+                        '<i class="fa-solid fa-floppy-disk me-1"></i> Registrar proyecto');
+                         $("#formProyecto").slideUp();
+
+                        location.reload();
+                    },
+                    error: function(xhr){
+                        console.error(xhr.responseText);
+                        alert("No es posible guardar el proyecto");
+                    }
+
+                });
+            });
+
+            window.EditarProyecto = function (id) {
+
+            $.ajax({
+                url: '@Url.Action("Consultar_P", "Admin")',
+                type: "GET",
+                data: { id: id },
+
+                success: function (proyecto) {
+
+                    $("#formTarea").hide();
+                    $("#frmProyecto")[0].reset();
+
+                    $("#IdProyecto").val(proyecto.id ?? proyecto.Id);
+                    $("#NombreProyecto").val(proyecto.nombre ?? proyecto.Nombre);
+                    $("#DescripcionProyecto").val(proyecto.descripcion ?? proyecto.Descripcion);
+
+                    let fechaInicio = proyecto.fechaInicio ?? proyecto.FechaInicio;
+                    let fechaFin = proyecto.fechaFin ?? proyecto.FechaFin;
+
+                    $("#FechaInicioProyecto").val(fechaInicio ? fechaInicio.split("T")[0] : "");
+                    $("#FechaFinProyecto").val(fechaFin ? fechaFin.split("T")[0] : "");
+
+                    $("#ResponsableProyecto").val(proyecto.idResponsable ?? proyecto.IdResponsable);
+                    $("#EstadoProyecto").val(proyecto.idEstado ?? proyecto.IdEstado);
+
+                    $("#btnGuardarProyecto").html(
+                        '<i class="fa-solid fa-floppy-disk me-1"></i> Guardar cambios'
+                    );
+
+                    $("#formProyecto").slideDown();
+
+                    $("html, body").animate({
+                        scrollTop: $("#formProyecto").offset().top - 20
+                    }, 400);
+                },
+
+                error: function (xhr) {
+                    console.error(xhr.responseText);
+                    alert("No fue posible consultar el proyecto.");
+                }
+            });
+        };
+
+
+            window.EliminarProyecto = function (id) {
+
+            if (!confirm("¿Está seguro de que desea eliminar este proyecto?")) {
+                return;
+            }
+
+            let token = $("#frmProyecto input[name='__RequestVerificationToken']").val();
+
+            $.ajax({
+                url: '@Url.Action("Eliminar_P", "Admin")',
+                type: "POST",
+                data: {
+                    id: id,
+                    __RequestVerificationToken: token
+                },
+
+                success: function (respuesta) {
+                    alert(respuesta.mensaje);
+                    location.reload();
+                },
+
+                error: function (xhr) {
+                    console.error(xhr.responseText);
+                    alert("No fue posible eliminar el proyecto.");
+                }
+            });
+        };
+        //---------------------------------------------------------------------------------------
+        //AJAX PARA EL CRUD DE TAREAS
+        $("#frmTarea").submit(function(e){
+
+                e.preventDefault();
+
+                let id = $("#IdTarea").val();
+                let editar = id !== "0";
+                let url = editar ? '@Url.Action("Actu_T", "Admin")?id=' + id : '@Url.Action("Crear_T", "Admin")';
+
+                $.ajax({
+                    url: url,
+                    type: "POST",
+                    data: $(this).serialize(),
+                    success: function (respuesta){
+                        alert(respuesta.mensaje);
+                        $("#frmTarea")[0].reset();
+                        $("#IdTarea").val("0");
+                        $("#btnGuardarTarea").html(
+                        '<i class="fa-solid fa-floppy-disk me-1"></i> Registrar proyecto');
+                         $("#formTarea").slideUp();
+
+                        location.reload();
+                    },
+                    error: function(xhr){
+                        console.error(xhr.responseText);
+                        alert("No es posible guardar la tarea");
+                    }
+
+                });
+            });
+            
+            window.EditarTarea = function (id) {
+
+            $.ajax({
+                url: '@Url.Action("Consultar_T", "Admin")',
+                type: "GET",
+                data: { id: id },
+
+                success: function (tarea) {
+
+                    $("#formProyecto").hide();
+                    $("#frmTarea")[0].reset();
+
+                    $("#IdTarea").val(tarea.id ?? tarea.Id);
+
+                    $("#TituloTarea").val(tarea.titulo ?? tarea.Titulo);
+                    $("#DescripcionTarea").val(tarea.descripcion ?? tarea.Descripcion);
+
+                    $("#ProyectoTarea").val(tarea.idProyecto ?? tarea.IdProyecto);
+                    $("#UsuarioAsignado").val(tarea.idUsuarioAsignado ?? tarea.IdUsuarioAsignado);
+                    $("#EstadoTarea").val(tarea.idEstado ?? tarea.IdEstado);
+                    $("#PrioridadTarea").val(tarea.idPrioridad ?? tarea.IdPrioridad);
+
+                    let fechaLimite = tarea.fechaLimite ?? tarea.FechaLimite;
+
+                    $("#FechaLimiteTarea").val(
+                        fechaLimite ? fechaLimite.split("T")[0] : ""
+                    );
+
+                    $("#btnGuardarTarea").html(
+                        '<i class="fa-solid fa-floppy-disk me-1"></i> Guardar cambios'
+                    );
+
+                    $("#formTarea").slideDown();
+
+                    $("html, body").animate({
+                        scrollTop: $("#formTarea").offset().top - 20
+                    }, 400);
+                },
+
+                error: function (xhr) {
+                    console.error(xhr.responseText);
+                    alert("No fue posible consultar la tarea.");
+                }
+            });
+        };
+
+            window.EliminarTarea = function (id) {
+
+            if (!confirm("¿Está seguro de que desea eliminar esta tarea?")) {
+                return;
+            }
+
+            let token = $("#frmTarea input[name='__RequestVerificationToken']").val();
+
+            $.ajax({
+                url: '@Url.Action("Eliminar_T", "Admin")',
+                type: "POST",
+                data: {
+                    id: id,
+                    __RequestVerificationToken: token
+                },
+
+                success: function (respuesta) {
+                    alert(respuesta.mensaje);
+                    location.reload();
+                },
+
+                error: function (xhr) {
+                    console.error(xhr.responseText);
+                    alert("No fue posible eliminar la tarea.");
+                }
+            });
+        };
+        //-------------------------------------------------------------------------------
+        //AJAX PARA EL CRUD DE USUARIOS
+            $("#frmUsuario").submit(function(e){
+
+            e.preventDefault();
+
+            let id = $("#IdUsuario").val();
+            let editar = id !== "0";
+
+            let url = editar
+                ? '@Url.Action("Actu_U", "Admin")?id=' + id
+                : '@Url.Action("Crear_U", "Admin")';
+
+            $.ajax({
+                url: url,
+                type: "POST",
+                data: $(this).serialize(),
+
+                success: function (respuesta){
+
+                    alert(respuesta.mensaje);
+
+                    $("#frmUsuario")[0].reset();
+                    $("#IdUsuario").val("0");
+
+                    $("#ContrasenaUsuario").prop("required", true);
+                    $("#ContenedorContrasena").show();
+
+                    $("#btnGuardarUsuario").html(
+                        '<i class="fa-solid fa-floppy-disk me-1"></i> Registrar usuario'
+                    );
+
+                    $("#formUsuario").slideUp();
+
+                    location.reload();
+                },
+
+                error: function(xhr){
+                    console.error(xhr.responseText);
+                    alert(xhr.responseText || "No es posible guardar el usuario");
+                }
+
+            });
+        });
+
+            window.EditarUsuario = function (id) {
+
+            $.ajax({
+                url: '@Url.Action("Consultar_U", "Admin")',
+                type: "GET",
+                data: { id: id },
+
+                success: function (usuario) {
+
+                    $("#formProyecto").hide();
+                    $("#formTarea").hide();
+
+                    $("#frmUsuario")[0].reset();
+
+                    $("#IdUsuario").val(usuario.id ?? usuario.Id);
+                    $("#NombreUsuario").val(usuario.nombre ?? usuario.Nombre);
+                    $("#EmailUsuario").val(usuario.email ?? usuario.Email);
+                    $("#RolUsuario").val(usuario.idRol ?? usuario.IdRol);
+                    $("#ActivoUsuario").val(
+                        String(usuario.activo ?? usuario.Activo)
+                    );
+
+                    $("#ContrasenaUsuario").val("");
+                    $("#ContrasenaUsuario").prop("required", false);
+                    $("#ContenedorContrasena").hide();
+
+                    $("#btnGuardarUsuario").html(
+                        '<i class="fa-solid fa-floppy-disk me-1"></i> Guardar cambios'
+                    );
+
+                    $("#formUsuario").slideDown();
+
+                    $("html, body").animate({
+                        scrollTop: $("#formUsuario").offset().top - 20
+                    }, 400);
+                },
+
+                error: function (xhr) {
+                    console.error(xhr.responseText);
+                    alert("No fue posible consultar el usuario.");
+                }
+            });
+        };
+
+            window.EliminarUsuario = function (id) {
+
+            if (!confirm("¿Está seguro de que desea eliminar este usuario?")) {
+                return;
+            }
+
+            let token = $("#frmUsuario input[name='__RequestVerificationToken']").val();
+
+            $.ajax({
+                url: '@Url.Action("Eliminar_U", "Admin")',
+                type: "POST",
+                data: {
+                    id: id,
+                    __RequestVerificationToken: token
+                },
+
+                success: function (respuesta) {
+                    alert(respuesta.mensaje);
+                    location.reload();
+                },
+
+                error: function (xhr) {
+                    console.error(xhr.responseText);
+                    alert(xhr.responseText || "No fue posible eliminar el usuario.");
+                }
+            });
+        };
+
+            function Cargar_Roles() {
+
+            let roles = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Roles));
+
+            let opciones = '<option value="">Seleccione un rol</option>';
+
+            roles.forEach(function (rol) {
+
+                opciones += `
+                    <option value="${rol.Id}">${rol.Nombre}</option>
+                `;
+            });
+
+            $("#RolUsuario").html(opciones);
+        }
+
             Cargar_Proyecto();
             Cargar_Tareas();
             Cargar_Responsables();
             Cargar_Estados();
             Cargar_Prioridades();
             Cargar_Proyectos_Combo();
+            Cargar_Usuarios();
+            Cargar_Roles();
 
-            
+
             $("#btnNuevoProyecto").click(function () {
 
-                $("#formTarea").hide();
-                $("#frmProyecto")[0].reset();
-                $("#formProyecto").slideDown();
+            $("#formTarea").hide();
+
+            $("#frmProyecto")[0].reset();
+            $("#IdProyecto").val("0");
+
+            $("#btnGuardarProyecto").html(
+                '<i class="fa-solid fa-floppy-disk me-1"></i> Registrar proyecto'
+            );
+
+            $("#formProyecto").slideDown();
             });
 
             $("#btnCancelarProyecto").click(function () {
 
-                $("#formProyecto").slideUp();
-                $("#frmProyecto")[0].reset();
+            $("#formProyecto").slideUp();
+            $("#frmProyecto")[0].reset();
+            $("#IdProyecto").val("0");
+            $("#btnGuardarProyecto").html(
+                '<i class="fa-solid fa-floppy-disk me-1"></i> Registrar proyecto'
+            );
             });
 
             $("#btnNuevaTarea").click(function () {
@@ -528,6 +1065,67 @@
 
                 $("#formTarea").slideUp();
                 $("#frmTarea")[0].reset();
+            });
+
+            $("#btnNuevoUsuario").click(function () {
+
+            $("#formProyecto").hide();
+            $("#formTarea").hide();
+
+            $("#frmUsuario")[0].reset();
+            $("#IdUsuario").val("0");
+
+            $("#ContrasenaUsuario").prop("required", true);
+            $("#ContenedorContrasena").show();
+
+            $("#btnGuardarUsuario").html(
+                '<i class="fa-solid fa-floppy-disk me-1"></i> Registrar usuario'
+            );
+
+            $("#formUsuario").slideDown();
+            });
+
+            $("#btnCancelarUsuario").click(function () {
+
+            $("#formUsuario").slideUp();
+            $("#frmUsuario")[0].reset();
+            $("#IdUsuario").val("0");
+
+            $("#ContrasenaUsuario").prop("required", true);
+            $("#ContenedorContrasena").show();
+            });
+            
+        
+            $("#btnNuevoUsuario").click(function () {
+
+            $("#formProyecto").hide();
+            $("#formTarea").hide();
+
+            $("#frmUsuario")[0].reset();
+            $("#IdUsuario").val("0");
+
+            $("#ContrasenaUsuario").prop("required", true);
+            $("#ContenedorContrasena").show();
+
+            $("#btnGuardarUsuario").html(
+                '<i class="fa-solid fa-floppy-disk me-1"></i> Registrar usuario'
+            );
+
+            $("#formUsuario").slideDown();
+            });
+
+            $("#btnCancelarUsuario").click(function () {
+
+            $("#formUsuario").slideUp();
+            $("#frmUsuario")[0].reset();
+            $("#IdUsuario").val("0");
+
+            $("#ContrasenaUsuario").prop("required", true);
+            $("#ContenedorContrasena").show();
+
+            $("#btnGuardarUsuario").html(
+                '<i class="fa-solid fa-floppy-disk me-1"></i> Registrar usuario'
+            );
             });
 
         });
