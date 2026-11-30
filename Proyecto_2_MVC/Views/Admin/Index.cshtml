@@ -34,6 +34,13 @@
             Crear nuevo usuario
         </button>
 
+        <button type="button"
+                class="btn btn-info"
+                id="btnMostrarDashboard">
+            <i class="fa-solid fa-chart-pie"></i>
+            Visualizar Dashboard
+        </button>
+
 
     </div>
 
@@ -211,18 +218,6 @@
                         </select>
                     </div>
 
-                    <div class="mb-3">
-                        <label class="form-label">Estado del usuario</label>
-                        <select class="form-select"
-                                id="ActivoUsuario"
-                                name="Activo"
-                                required>
-                            <option value="">Seleccione un estado</option>
-                            <option value="true">Activo</option>
-                            <option value="false">Inactivo</option>
-                        </select>
-                    </div>
-
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Prioridad</label>
                         <select class="form-select"
@@ -324,6 +319,18 @@
                     </select>
                 </div>
 
+                <div class="mb-3">
+                    <label class="form-label">Estado del usuario</label>
+                    <select class="form-select"
+                            id="ActivoUsuario"
+                            name="Activo"
+                            required>
+                        <option value="">Seleccione un estado</option>
+                        <option value="true">Activo</option>
+                        <option value="false">Inactivo</option>
+                    </select>
+                </div>
+
                 <div class="d-flex gap-2 justify-content-end">
 
                     <button type="button"
@@ -347,6 +354,108 @@
         </div>
     </div>
 
+    <!------------------DISEÑO DEL DASH-------------------------->
+    <div class="card shadow-sm my-4" id="panelDashboard" style="display:none;">
+
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">
+                <i class="fa-solid fa-chart-pie me-2"></i>
+                Dashboard administrativo
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-6">
+                    <div class="card border-primary shadow-sm h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted">Proyectos activos</h6>
+                                    <h2 class="fw-bold text-primary">
+                                        @Model.Dashboard?.Proyectos_Act
+                                    </h2>
+                                </div>
+                                <i class="fa-solid fa-folder-open fa-2x text-primary"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card border-success shadow-sm h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted">Tareas asignadas</h6>
+                                    <h2 class="fw-bold text-success">
+                                        @Model.Dashboard?.Tareas_asig
+                                    </h2>
+                                </div>
+                                <i class="fa-solid fa-list-check fa-2x text-success"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0 fw-bold">
+                        <i class="fa-solid fa-chart-column me-2"></i>
+                        Tareas por estado
+                    </h6>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover align-middle">
+
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Estado</th>
+                                    <th>Cantidad de tareas</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @if (Model.Dashboard?.Tareas_estado != null &&
+                                                                Model.Dashboard.Tareas_estado.Any())
+                                {
+                                    @foreach (var item in Model.Dashboard.Tareas_estado)
+                                    {
+                                        <tr>
+                                            <td>@item.Estado</td>
+                                            <td>
+                                                <span class="badge bg-primary">
+                                                    @item.Cantidad
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="2" class="text-center text-muted">
+                                            No hay información disponible.
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
 
     <!-------------------------------------------------------------------------------------------------->
     <!----- TABLAS INFORMATIVAS ------>
@@ -459,6 +568,15 @@
         </div>
 
         <div class="card-body">
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Buscar usuario</label>
+
+                    <select class="form-select" id="BuscarUsuario">
+                        <option value="">Todos los usuarios</option>
+                    </select>
+                </div>
+            </div>
 
             <div class="table-responsive">
 
@@ -491,13 +609,17 @@
     <script>
         $(document).ready(function () {
 
-            function Cargar_Proyecto() {
+        let proyectos = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Proyectos));
 
-                let proyecto = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Proyectos));
+        let tareas = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Tareas));
+
+        let usuarios = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Usuarios));
+
+            function Cargar_Proyecto(lista = proyectos) {
 
                 let filas = "";
 
-                proyecto.forEach(function (proyecto) {
+                lista.forEach(function (proyecto) {
 
                     filas += `
                         <tr>
@@ -529,13 +651,11 @@
                 $("#TablaProyectos").html(filas);
             }
 
-            function Cargar_Tareas() {
-
-                let tareas = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Tareas));
+            function Cargar_Tareas(lista = tareas) {
 
                 let filas = "";
 
-                tareas.forEach(function (tarea) {
+                lista.forEach(function (tarea) {
 
                     filas += `
                         <tr>
@@ -567,13 +687,11 @@
                 $("#TablaTareas").html(filas);
             }
             
-            function Cargar_Usuarios() {
-
-            let usuarios = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Usuarios));
+            function Cargar_Usuarios(lista = usuarios) {
 
             let filas = "";
 
-            usuarios.forEach(function (usuario) {
+            lista.forEach(function (usuario) {
 
                 filas += `
                     <tr>
@@ -1003,7 +1121,8 @@
                 }
             });
         };
-
+        //----------------------------------------------------------------------------------
+        //COMBO BOX DEL CRUD Y BUSCADORES DE LA CADA TABLA
             function Cargar_Roles() {
 
             let roles = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Roles));
@@ -1020,6 +1139,83 @@
             $("#RolUsuario").html(opciones);
         }
 
+            function Cargar_Buscadores() {
+
+            let opcionesProyectos = '<option value="">Todos los proyectos</option>';
+
+            proyectos.forEach(function (proyecto) {
+                opcionesProyectos += `
+                    <option value="${proyecto.Id}">
+                        ${proyecto.Nombre}
+                    </option>
+                `;
+            });
+
+            $("#BuscarProyecto").html(opcionesProyectos);
+
+            let opcionesTareas = '<option value="">Todas las tareas</option>';
+
+            tareas.forEach(function (tarea) {
+                opcionesTareas += `
+                    <option value="${tarea.Id}">
+                        ${tarea.Titulo}
+                    </option>
+                `;
+            });
+
+            $("#BuscarTarea").html(opcionesTareas);
+
+            let opcionesUsuarios = '<option value="">Todos los usuarios</option>';
+
+            usuarios.forEach(function (usuario) {
+                opcionesUsuarios += `
+                    <option value="${usuario.Id}">
+                        ${usuario.Nombre}
+                    </option>
+                `;
+            });
+
+            $("#BuscarUsuario").html(opcionesUsuarios);
+        }
+
+        
+        $("#BuscarProyecto").change(function () {
+
+            let id = $(this).val();
+
+            if (id === "") {
+                Cargar_Proyecto();
+            } else {
+                let filtrados = proyectos.filter(p => p.Id == id);
+                Cargar_Proyecto(filtrados);
+            }
+        });
+
+        $("#BuscarTarea").change(function () {
+
+            let id = $(this).val();
+
+            if (id === "") {
+                Cargar_Tareas();
+            } else {
+                let filtrados = tareas.filter(t => t.Id == id);
+                Cargar_Tareas(filtrados);
+            }
+        });
+
+        $("#BuscarUsuario").change(function () {
+
+            let id = $(this).val();
+
+            if (id === "") {
+                Cargar_Usuarios();
+            } else {
+                let filtrados = usuarios.filter(u => u.Id == id);
+                Cargar_Usuarios(filtrados);
+            }
+        });
+
+
             Cargar_Proyecto();
             Cargar_Tareas();
             Cargar_Responsables();
@@ -1028,7 +1224,7 @@
             Cargar_Proyectos_Combo();
             Cargar_Usuarios();
             Cargar_Roles();
-
+            Cargar_Buscadores();
 
             $("#btnNuevoProyecto").click(function () {
 
@@ -1126,6 +1322,23 @@
             $("#btnGuardarUsuario").html(
                 '<i class="fa-solid fa-floppy-disk me-1"></i> Registrar usuario'
             );
+            });
+
+            $("#btnMostrarDashboard").click(function () {
+            $("#panelDashboard").slideToggle();
+            if ($("#panelDashboard").is(":visible")) {
+
+                $(this).html(
+                    '<i class="fa-solid fa-chart-pie"></i> Ocultar Dashboard'
+                );
+
+            } else {
+
+                $(this).html(
+                    '<i class="fa-solid fa-chart-pie"></i> Mostrar Dashboard'
+                );
+
+            }
             });
 
         });

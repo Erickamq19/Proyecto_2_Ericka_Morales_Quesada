@@ -58,7 +58,7 @@ namespace Proyecto_2_API.Controllers
             {
                 Proyectos_Act = proyectos_activos,
                 Tareas_estado = cantidad_estados,
-                Tareas_asign = tareas_asig,
+                Tareas_asig = tareas_asig,
             });
         }
     }
