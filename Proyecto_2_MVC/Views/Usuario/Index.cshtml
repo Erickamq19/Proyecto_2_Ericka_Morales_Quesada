@@ -1,0 +1,509 @@
+﻿@model Proyecto_2_MVC.Models.Index_Usuario;
+@{
+    ViewData["Title"] = "Panel Usuario";
+}
+
+<div class="container-fluid mt-4">
+
+    <div>
+        <h2 class="fw-bold">
+            <i class="fa-solid fa-gauge-high"></i>
+            Panel de Usuario
+        </h2>
+
+    </div>
+    <button type="button"
+            class="btn btn-success"
+            id="btnNuevaTarea">
+        <i class="fa-solid fa-square-plus"></i>
+        Crear nueva tarea
+    </button>
+    <!-------------------------------------------------------------------------------------------------->
+    <!----- FORMULARIO DE TAREAS ------>
+
+    <div class="card shadow-sm mb-4" id="formTarea" style="display: none;">
+
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">
+                <i class="fa-solid fa-square-plus me-2"></i>
+                Registrar nueva tarea
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <form id="frmTarea">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="IdTarea" name="Id" value="0" />
+                <div class="mb-3">
+                    <label class="form-label">Título de la tarea</label>
+                    <input type="text"
+                           class="form-control"
+                           id="TituloTarea"
+                           name="Titulo"
+                           maxlength="150"
+                           required
+                           placeholder="Ingrese el título de la tarea">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Descripción</label>
+                    <textarea class="form-control"
+                              id="DescripcionTarea"
+                              name="Descripcion"
+                              maxlength="500"
+                              rows="3"
+                              required
+                              placeholder="Describa la tarea"></textarea>
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Proyecto</label>
+                        <select class="form-select"
+                                id="ProyectoTarea"
+                                name="IdProyecto"
+                                required>
+                            <option value="">Seleccione un proyecto</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Usuario asignado</label>
+                        <select class="form-select"
+                                id="UsuarioAsignado"
+                                name="IdUsuarioAsignado"
+                                required>
+                            <option value="">Seleccione un usuario</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Estado</label>
+                        <select class="form-select"
+                                id="EstadoTarea"
+                                name="IdEstado"
+                                required>
+                            <option value="">Seleccione un estado</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Prioridad</label>
+                        <select class="form-select"
+                                id="PrioridadTarea"
+                                name="IdPrioridad"
+                                required>
+                            <option value="">Seleccione una prioridad</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Fecha límite</label>
+                    <input type="date"
+                           class="form-control"
+                           id="FechaLimiteTarea"
+                           name="FechaLimite"
+                           required>
+                </div>
+
+                <div class="d-flex gap-2 justify-content-end">
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            id="btnCancelarTarea">
+                        <i class="fa-solid fa-xmark me-1"></i>
+                        Cancelar
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-success"
+                            id="btnGuardarTarea">
+                        <i class="fa-solid fa-floppy-disk me-1"></i>
+                        Registrar tarea
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-------------------------------------------------------------------------------------------------->
+    <!----- TABLA TAREAS ------>
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">
+                <i class="fa-solid fa-list-check me-2"></i>
+                Tareas registradas
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Buscar tarea</label>
+
+                    <select class="form-select" id="BuscarTarea">
+                        <option value="">Todas las tareas</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Título</th>
+                            <th>Proyecto</th>
+                            <th>Asignado</th>
+                            <th>Estado</th>
+                            <th>Prioridad</th>
+                            <th>Fecha límite</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="TablaTareas">
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+
+            let tareas = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Tareas));
+            let proyectos = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Proyectos));
+            let estados = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Estados));
+            let prioridades = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Prioridades));
+           
+            
+            function Cargar_Estados() {
+
+                let opciones = '<option value="">Seleccione un estado</option>';
+
+                estados.forEach(function (estado) {
+                    opciones += `
+                        <option value="${estado.Id}">${estado.Nombre}</option>
+                    `;
+                });
+
+                $("#EstadoTarea").html(opciones);
+            }
+
+            function Cargar_Prioridades() {
+
+                let opciones = '<option value="">Seleccione una prioridad</option>';
+
+                prioridades.forEach(function (prioridad) {
+                    opciones += `
+                        <option value="${prioridad.Id}">${prioridad.Nombre}</option>
+                    `;
+                });
+
+                $("#PrioridadTarea").html(opciones);
+            }
+
+            function Cargar_Proyectos_Combo() {
+
+                let opciones = '<option value="">Seleccione un proyecto</option>';
+
+                proyectos.forEach(function (proyecto) {
+                    opciones += `
+                        <option value="${proyecto.Id}">${proyecto.Nombre}</option>
+                    `;
+                });
+
+                $("#ProyectoTarea").html(opciones);
+            }
+
+            function Cargar_Tareas(lista = tareas) {
+
+                let filas = "";
+
+                lista.forEach(function (tarea) {
+
+                    filas += `
+                        <tr>
+                            <td>${tarea.Id}</td>
+                            <td>${tarea.Titulo}</td>
+                            <td>${tarea.Proyecto ?? ""}</td>
+                            <td>${tarea.Asignado ?? tarea.U_Asing ?? ""}</td>
+                            <td>${tarea.Estado ?? ""}</td>
+                            <td>${tarea.Prioridad ?? ""}</td>
+                            <td>${tarea.FechaLimite?.split("T")[0] ?? ""}</td>
+
+                            <td>
+                                <button type="button"
+                                        class="btn btn-warning btn-sm"
+                                        onclick="EditarTarea(${tarea.Id})">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+
+                                <button type="button"
+                                        class="btn btn-danger btn-sm"
+                                        onclick="EliminarTarea(${tarea.Id})">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                $("#TablaTareas").html(filas);
+            }
+
+            function Cargar_Buscadores() {
+
+                let opciones = '<option value="">Todas las tareas</option>';
+
+                tareas.forEach(function (tarea) {
+                    opciones += `
+                        <option value="${tarea.Id}">${tarea.Titulo}</option>
+                    `;
+                });
+
+                $("#BuscarTarea").html(opciones);
+            }
+
+            function Cargar_Responsables(idProyecto, idUsuarioSeleccionado = null) {
+
+            let opciones = '<option value="">Cargando usuarios...</option>';
+
+            $("#UsuarioAsignado").html(opciones);
+
+            if (!idProyecto) {
+                $("#UsuarioAsignado").html(
+                    '<option value="">Seleccione primero un proyecto</option>'
+                );
+                return;
+            }
+
+            $.ajax({
+                url: '@Url.Action("Consultar_P", "Usuario")',
+                type: "GET",
+                data: { id: idProyecto },
+
+                success: function (usuarios) {
+
+                    let opcionesAsignado = '<option value="">Seleccione un usuario</option>';
+
+                    usuarios.forEach(function (usuario) {
+
+                        opcionesAsignado += `
+                            <option value="${usuario.id ?? usuario.Id}">
+                                ${usuario.nombre ?? usuario.Nombre}
+                            </option>
+                        `;
+                    });
+
+                    $("#UsuarioAsignado").html(opcionesAsignado);
+
+                    if (idUsuarioSeleccionado) {
+                        $("#UsuarioAsignado").val(idUsuarioSeleccionado);
+                    }
+                },
+
+                    error: function (xhr) {
+                    console.error("Código HTTP:", xhr.status);
+                    console.error("Respuesta:", xhr.responseText);
+
+                        $("#UsuarioAsignado").html(
+                            '<option value="">Error al cargar usuarios</option>'
+                         );
+
+                    }
+            });
+        }
+
+            $("#frmTarea").submit(function (e) {
+
+                e.preventDefault();
+
+                let id = $("#IdTarea").val();
+                let editar = id !== "0";
+
+                let url = editar
+                    ? '@Url.Action("Actu_T", "Usuario")?id=' + id
+                    : '@Url.Action("Crear_T", "Usuario")';
+
+                $.ajax({
+                    url: url,
+                    type: "POST",
+                    data: $(this).serialize(),
+
+                    success: function (respuesta) {
+
+                        alert(respuesta.mensaje);
+
+                        $("#frmTarea")[0].reset();
+                        $("#IdTarea").val("0");
+
+                        $("#btnGuardarTarea").html(
+                            '<i class="fa-solid fa-floppy-disk me-1"></i> Registrar tarea'
+                        );
+
+                        $("#formTarea").slideUp();
+
+                        location.reload();
+                    },
+
+                    error: function (xhr) {
+                        console.error(xhr.responseText);
+                        alert("No es posible guardar la tarea");
+                    }
+                });
+            });
+
+            window.EditarTarea = function (id) {
+
+                $.ajax({
+                    url: '@Url.Action("Consultar_T", "Usuario")',
+                    type: "GET",
+                    data: { id: id },
+
+                    success: function (tarea) {
+
+                        $("#frmTarea")[0].reset();
+
+                        $("#IdTarea").val(tarea.id ?? tarea.Id);
+                        $("#TituloTarea").val(tarea.titulo ?? tarea.Titulo);
+                        $("#DescripcionTarea").val(tarea.descripcion ?? tarea.Descripcion);
+
+                         let idProyecto = tarea.idProyecto ?? tarea.IdProyecto;
+                        let idAsignado = tarea.idUsuarioAsignado ?? tarea.IdUsuarioAsignado;
+
+                        $("#ProyectoTarea").val(idProyecto);
+
+                        Cargar_Responsables(idProyecto, idAsignado);
+
+                        $("#EstadoTarea").val(tarea.idEstado ?? tarea.IdEstado);
+                        $("#PrioridadTarea").val(tarea.idPrioridad ?? tarea.IdPrioridad);
+
+                        let fechaLimite = tarea.fechaLimite ?? tarea.FechaLimite;
+
+                        $("#FechaLimiteTarea").val(
+                            fechaLimite ? fechaLimite.split("T")[0] : ""
+                        );
+
+                        $("#btnGuardarTarea").html(
+                            '<i class="fa-solid fa-floppy-disk me-1"></i> Guardar cambios'
+                        );
+
+                        $("#formTarea").slideDown();
+
+                        $("html, body").animate({
+                            scrollTop: $("#formTarea").offset().top - 20
+                        }, 400);
+                    },
+
+                    error: function (xhr) {
+                        console.error(xhr.responseText);
+                        alert("No fue posible consultar la tarea.");
+                    }
+                });
+            };
+
+            window.EliminarTarea = function (id) {
+
+                if (!confirm("¿Está seguro de que desea eliminar esta tarea?")) {
+                    return;
+                }
+
+                let token = $("#frmTarea input[name='__RequestVerificationToken']").val();
+
+                $.ajax({
+                    url: '@Url.Action("Eliminar_T", "Usuario")',
+                    type: "POST",
+
+                    data: {
+                        id: id,
+                        __RequestVerificationToken: token
+                    },
+
+                    success: function (respuesta) {
+                        alert(respuesta.mensaje);
+                        location.reload();
+                    },
+
+                    error: function (xhr) {
+                        console.error(xhr.responseText);
+                        alert("No fue posible eliminar la tarea.");
+                    }
+                });
+            };
+            
+           $("#ProyectoTarea").change(function () {
+
+            let idProyecto = $(this).val();
+
+            Cargar_Responsables(idProyecto);
+            });
+
+    
+            $("#BuscarTarea").change(function () {
+
+                let id = $(this).val();
+
+                if (id === "") {
+                    Cargar_Tareas();
+                } else {
+                    let filtrados = tareas.filter(t => t.Id == id);
+                    Cargar_Tareas(filtrados);
+                }
+            });
+
+           
+            $("#btnNuevaTarea").click(function () {
+
+                $("#frmTarea")[0].reset();
+                $("#IdTarea").val("0");
+
+                $("#btnGuardarTarea").html(
+                    '<i class="fa-solid fa-floppy-disk me-1"></i> Registrar tarea'
+                );
+
+                $("#formTarea").slideDown();
+            });
+
+         
+            $("#btnCancelarTarea").click(function () {
+
+                $("#formTarea").slideUp();
+
+                $("#frmTarea")[0].reset();
+                $("#IdTarea").val("0");
+            });
+
+           
+            Cargar_Tareas();
+            Cargar_Estados();
+            Cargar_Prioridades();
+            Cargar_Proyectos_Combo();
+            Cargar_Buscadores();
+            $("#UsuarioAsignado").html(
+            '<option value="">Seleccione primero un proyecto</option>'
+            );
+
+        });
+    </script>
+}

@@ -50,9 +50,13 @@ namespace Proyecto_2_MVC.Controllers
             {
                 return RedirectToAction("Index", "Admin");
                 
+            }else if (rol == "Usuario")
+            {
+                return RedirectToAction("Index", "Usuario");
             }
 
-            return RedirectToAction("Index", "Home");
+
+                return RedirectToAction("Index", "Home");
         }
 
         

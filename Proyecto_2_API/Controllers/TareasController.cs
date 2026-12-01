@@ -163,12 +163,15 @@ namespace Proyecto_2_API.Controllers
             {
                 int idusuario = Obtener_Usuario();
 
-                if (proyecto.IdUsuarioCreador != idusuario && proyecto.IdResponsable != idusuario)
+                bool tieneTarea = await _context.Tareas.AnyAsync(t =>
+                    t.IdProyecto == tarea_S.IdProyecto &&
+                    t.IdUsuarioAsignado == idusuario
+                );
+
+                if (!tieneTarea)
                 {
                     return Forbid();
-
                 }
-
             }
             bool verf_estado = await _context.Estados.AnyAsync(i => i.Id == tarea_S.IdEstado);
             if (!verf_estado)

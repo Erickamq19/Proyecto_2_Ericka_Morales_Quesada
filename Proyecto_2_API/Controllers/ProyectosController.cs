@@ -1,9 +1,10 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
 using Proyecto_2_API.DB;
 using Proyecto_2_API.Modelos;
+using System.Net.Http;
+using System.Security.Claims;
 namespace Proyecto_2_API.Controllers
 {
 
@@ -36,7 +37,7 @@ namespace Proyecto_2_API.Controllers
 
         }
 
-
+        
         //Proyectos registrados
         [HttpGet]
         public async Task<IActionResult> Proyecto_Registrados()
@@ -45,8 +46,12 @@ namespace Proyecto_2_API.Controllers
             var consultar = _context.Proyectos.Where(l => l.Activo);
             if (!Verif_Rol())
             {
-                consultar = consultar.Where(l => l.IdUsuarioCreador == idusuario || l.IdResponsable == idusuario);
-
+                consultar = consultar.Where(p =>
+                    _context.Tareas.Any(t =>
+                        t.IdProyecto == p.Id &&
+                        t.IdUsuarioAsignado == idusuario
+                    )
+                );
             }
 
             var proyectos = await consultar.OrderByDescending(l => l.FechaCreacion).Select(u => new

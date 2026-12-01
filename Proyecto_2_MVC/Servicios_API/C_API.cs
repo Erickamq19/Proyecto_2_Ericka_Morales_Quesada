@@ -35,6 +35,7 @@ public class C_API
         return await respuesta.Content.ReadFromJsonAsync<Respuesta>();
     }
 
+
     //-------------------------------------------------------------------------
     //CRUD PARA PROYECTOS
     public async Task<List<Proyecto_M>?> Consultar_P()
@@ -227,6 +228,19 @@ public class C_API
     {
         return await _httpClient.GetFromJsonAsync<List<Catalogo_M>>(
             "api/Catalogo/Roles");
+    }
+
+
+    public async Task<List<Usuario_M>?> Consultar_P(int id)
+    {
+        var respuesta = await _httpClient.GetAsync($"api/U?id={id}");
+
+        if (!respuesta.IsSuccessStatusCode)
+        {
+            return null;
+        }
+
+        return await respuesta.Content.ReadFromJsonAsync<List<Usuario_M>>();
     }
 
 
