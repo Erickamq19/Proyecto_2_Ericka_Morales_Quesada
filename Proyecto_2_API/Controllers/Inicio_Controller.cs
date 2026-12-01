@@ -35,5 +35,7 @@ namespace Proyecto_2_API.Controllers
             var nombre = token_l.Claims.FirstOrDefault(t => t.Type == ClaimTypes.Name)?.Value;
             return Ok(new { mensaje = $"Bienvenido, {nombre}", token = token });
         }
+
+       
     }
 }

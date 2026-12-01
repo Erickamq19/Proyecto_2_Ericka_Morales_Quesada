@@ -11,33 +11,36 @@
 
             <div class="col-md-6 col-lg-5">
 
-                <div class="card shadow-sm">
+                <div class="card shadow mb-4 border-0">
 
-                    <div class="card-header bg-primary text-white text-center">
-                        <h2>Inicio de sesión</h2>
+                    <div class="card-header bg-primary text-white text-center py-4">
+                        <i class="fa-solid fa-circle-user fa-3x mb-2"></i>
+                        <h2 class="fw-bold mb-1">Inicio de sesión</h2>
                     </div>
 
-                    <div class="card-body">
+                    <div class="card-body p-4">
 
-                        <p class="text-center">
+                        <p class="text-center text-muted mb-4">
                             Ingrese sus credenciales para acceder al sistema.
                         </p>
 
                         @if (ViewBag.Error != null)
                         {
                             <div class="alert alert-danger" role="alert">
+                                <i class="fa-solid fa-circle-exclamation me-2"></i>
                                 @ViewBag.Error
                             </div>
                         }
 
                         <form asp-controller="InicioSesion" asp-action="Index" method="post">
 
-                            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
                             <div class="mb-3">
 
-                                <label asp-for="Email" class="form-label">
-                                    Correo electrónico:
+                                <label asp-for="Email" class="form-label fw-semibold">
+                                    <i class="fa-solid fa-envelope me-1 text-primary"></i>
+                                    Correo electrónico
                                 </label>
 
                                 <input asp-for="Email"
@@ -49,10 +52,11 @@
 
                             </div>
 
-                            <div class="mb-3">
+                            <div class="mb-4">
 
-                                <label asp-for="Contrasena" class="form-label">
-                                    Contraseña:
+                                <label asp-for="Contrasena" class="form-label fw-semibold">
+                                    <i class="fa-solid fa-lock me-1 text-primary"></i>
+                                    Contraseña
                                 </label>
 
                                 <input asp-for="Contrasena"
@@ -64,17 +68,19 @@
 
                             </div>
 
-                            <button type="submit" class="btn btn-primary w-100">
+                            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                                <i class="fa-solid fa-right-to-bracket me-2"></i>
                                 Iniciar sesión
                             </button>
 
-                            <hr />
-                            <p class="text-center mb-0">¿No tiene cuenta aún?
-                                <a href="/Registro/Index">Registrese aquí</a>
-                            </p>
-                           
                         </form>
 
+                    </div>
+
+                    <div class="card-footer bg-light text-center py-3">
+                        <small class="text-muted">
+                            Sistema de Gestión de Proyectos y Tareas
+                        </small>
                     </div>
 
                 </div>
@@ -84,4 +90,5 @@
         </div>
 
     </div>
+
 </main>

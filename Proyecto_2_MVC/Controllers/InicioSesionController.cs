@@ -41,11 +41,15 @@ namespace Proyecto_2_MVC.Controllers
                 return View(inicio_Sesion_M);
             }
 
-            HttpContext.Session.SetString("Token", respuesta.Token);
             HttpContext.Session.SetString("Mensaje", respuesta.Mensaje);
             var handler = new JwtSecurityTokenHandler();
-            var token = handler.ReadJwtToken(respuesta.Token);
-            var rol = token.Claims.FirstOrDefault(f => f.Type == ClaimTypes.Role)?.Value;
+            var token = respuesta.Token;
+            var jwt = handler.ReadJwtToken(token);
+            var nombre = jwt.Claims.FirstOrDefault(l => l.Type == ClaimTypes.Name)?.Value;
+            var rol = jwt.Claims.FirstOrDefault(f => f.Type == ClaimTypes.Role)?.Value;
+            HttpContext.Session.SetString("Token", token);
+            HttpContext.Session.SetString("Nombre_Usuario", nombre ?? "");
+            HttpContext.Session.SetString("Rol_Usuario", rol ?? "");
             if (rol == "Administrador")
             {
                 return RedirectToAction("Index", "Admin");
@@ -59,6 +63,16 @@ namespace Proyecto_2_MVC.Controllers
                 return RedirectToAction("Index", "Home");
         }
 
-        
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Log_out()
+        {
+            HttpContext.Session.Clear();
+            return RedirectToAction("Index", "InicioSesion");
+        }
+
+
+
+
     }
 }
