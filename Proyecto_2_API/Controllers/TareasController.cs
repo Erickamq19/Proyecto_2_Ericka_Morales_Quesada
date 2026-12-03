@@ -248,8 +248,9 @@ namespace Proyecto_2_API.Controllers
             if (!Verif_Rol())
             {
                 int idusuario = Obtener_Usuario();
+                bool permisos = tarea.IdUsuarioCreador == idusuario || proyecto.IdResponsable == idusuario || proyecto.IdUsuarioCreador == idusuario || tarea.IdUsuarioAsignado == idusuario;
 
-                if (proyecto.IdUsuarioCreador != idusuario && proyecto.IdResponsable != idusuario)
+                if (!permisos)
                 {
                     return Forbid();
 
